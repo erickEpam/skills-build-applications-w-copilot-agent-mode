@@ -30,20 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-  Use route components in `octofit-tracker/frontend/src/components` to fetch their capability's `/api` data through the shared `getJson` client. Keep loading, empty, and failure states accessible with a status message, capability-specific empty text, and an alert. Preserve the existing React Router routes and relative API paths.
-- Logic tier decision:
-  Keep Express routes thin and put contract validation, reference checks, aggregation, and workout selection in `octofit-tracker/backend/src/services/octofitService.ts`. Forward service errors to the existing Express error handler so invalid input produces a deliberate 4xx rather than a cast-error 500.
-- Data tier decision:
-  Define the required Mongoose fields in the existing models, default team members to an empty array, and retain the seed script's idempotent behavior. Data-tier validation must establish the model contract before API behavior is implemented.
-- Activity tracking approach:
-  Validate `userId`, `teamId`, `type`, and `minutes`; verify both IDs are well formed and resolve to existing users and teams; then create an activity with the submitted user/team/type/minutes plus computed points and an occurrence timestamp. Reject invalid or missing references with a deliberate 4xx and leave no activity behind.
-- Team management approach:
-  Require a team name, preserve the submitted name and mascot, and retain members as ObjectIds. Create teams through the service so invalid input is rejected with `400`; list teams without changing their submitted data.
-- Leaderboard approach:
-  Aggregate activity points by team, include teams with their summed totals, sort highest total first, and assign a 1-based rank. Return only the contract fields `teamName`, `totalPoints`, and `rank`.
-- Workout suggestions approach:
-  Resolve the requested email to a seeded user, compare the user's fitness goal and recent activity pattern with workout focuses, and return the best match first. Include a reason that explains the match; return a deliberate 4xx when no user matches.
+- Presentation tier decision: Use route components in `octofit-tracker/frontend/src/components` to fetch their capability's `/api` data through the shared `getJson` client. Keep loading, empty, and failure states accessible with a status message, capability-specific empty text, and an alert. Preserve the existing React Router routes and relative API paths.
+- Logic tier decision: Keep Express routes thin and put contract validation, reference checks, aggregation, and workout selection in `octofit-tracker/backend/src/services/octofitService.ts`. Forward service errors to the existing Express error handler so invalid input produces a deliberate 4xx rather than a cast-error 500.
+- Data tier decision: Define the required Mongoose fields in the existing models, default team members to an empty array, and retain the seed script's idempotent behavior. Data-tier validation must establish the model contract before API behavior is implemented.
+- Activity tracking approach: Validate `userId`, `teamId`, `type`, and `minutes`; verify both IDs are well formed and resolve to existing users and teams; then create an activity with the submitted user/team/type/minutes plus computed points and an occurrence timestamp. Reject invalid or missing references with a deliberate 4xx and leave no activity behind.
+- Team management approach: Require a team name, preserve the submitted name and mascot, and retain members as ObjectIds. Create teams through the service so invalid input is rejected with `400`; list teams without changing their submitted data.
+- Leaderboard approach: Aggregate activity points by team, include teams with their summed totals, sort highest total first, and assign a 1-based rank. Return only the contract fields `teamName`, `totalPoints`, and `rank`.
+- Workout suggestions approach: Resolve the requested email to a seeded user, compare the user's fitness goal and recent activity pattern with workout focuses, and return the best match first. Include a reason that explains the match; return a deliberate 4xx when no user matches.
 
 ## Test plan
 
