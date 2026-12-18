@@ -68,22 +68,20 @@ export async function createTeam(input: unknown) {
 }
 
 export async function getLeaderboard() {
-  const standings = await Activity.aggregate<{ teamName: string; totalPoints: number }>([
-    { $group: { _id: '$team', totalPoints: { $sum: '$points' } } },
+  const standings = await Team.aggregate<{ teamName: string; totalPoints: number }>([
     {
       $lookup: {
-        from: Team.collection.name,
+        from: Activity.collection.name,
         localField: '_id',
-        foreignField: '_id',
-        as: 'team',
+        foreignField: 'team',
+        as: 'activities',
       },
     },
-    { $unwind: '$team' },
     {
       $project: {
         _id: 0,
-        teamName: '$team.name',
-        totalPoints: 1,
+        teamName: '$name',
+        totalPoints: { $sum: '$activities.points' },
       },
     },
     { $sort: { totalPoints: -1 } },
@@ -123,8 +121,10 @@ export async function suggestWorkouts(_userEmail: string) {
     };
   });
 
-  ranked.sort((left, right) => right.score - left.score);
-  return ranked.map(({ score: _score, ...workout }) => workout);
+  return ranked
+    .filter(({ score }) => score > 0)
+    .sort((left, right) => right.score - left.score)
+    .map(({ score: _score, ...workout }) => workout);
 }
 
 export { User };
